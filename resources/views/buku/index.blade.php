@@ -1,83 +1,92 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="utf-8">
     <title>Daftar Buku</title>
 </head>
 
+
 <body>
+
 
 <h1>Daftar Buku</h1>
 
 
-<p>Masuk sebagai {{ auth()->user()->name }}</p>
+<p>
+    Masuk sebagai
+    {{ auth()->user()->name }}
+    ({{ auth()->user()->role }})
+</p>
+
 
 <form method="POST" action="{{ route('logout') }}">
-
     @csrf
-
     <button type="submit">Keluar</button>
-
 </form>
 
 
+@can('kelola-buku')
 <p>
-    <a href="{{ route('buku.create') }}">
-        Tambah Buku
-    </a>
+<a href="{{ route('buku.create') }}">
+Tambah Buku
+</a>
 </p>
+@endcan
 
 @if (session('status'))
-    <p>{{ session('status') }}</p>
+<p>{{ session('status') }}</p>
 @endif
 
 <table border="1">
 
-    <tr>
-        <th>Kode</th>
-        <th>Judul</th>
-        <th>Kategori</th>
-        <th>Aksi</th>
-    </tr>
 
-    @foreach ($bukus as $buku)
+<tr>
+<th>Kode</th>
+<th>Judul</th>
+<th>Kategori</th>
 
-    <tr>
+@can('kelola-buku')
+<th>Aksi</th>
+@endcan
+</tr>
 
-        <td>{{ $buku->kode }}</td>
+@foreach ($bukus as $buku)
 
-        <td>{{ $buku->judul }}</td>
+<tr>
+<td>{{ $buku->kode }}</td>
 
-        <td>{{ $buku->kategori->nama }}</td>
+<td>{{ $buku->judul }}</td>
 
-        <td>
+<td>{{ $buku->kategori->nama }}</td>
 
-            <a href="{{ route('buku.edit', $buku) }}">
-                Ubah
-            </a>
+@can('kelola-buku')
+<td>
 
-            <form
-                action="{{ route('buku.destroy', $buku) }}"
-                method="POST"
-            >
+<a href="{{ route('buku.edit', $buku) }}">
+Ubah
+</a>
 
-                @csrf
-                @method('DELETE')
+<form method="POST"
+                  action="{{ route('buku.destroy', $buku) }}">
 
-                <button type="submit">
-                    Hapus
-                </button>
+@csrf
+@method('DELETE')
 
-            </form>
+<button type="submit">
+Hapus
+</button>
 
-        </td>
+</form>
 
-    </tr>
+</td>
+@endcan
 
-    @endforeach
+</tr>
+
+@endforeach
 
 </table>
+
 
 </body>
 </html>
